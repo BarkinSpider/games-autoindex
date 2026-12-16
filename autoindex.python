@@ -1,0 +1,184 @@
+import os
+from urllib.parse import quote
+from datetime import datetime
+
+directory = "."
+
+# File types to show (games, archives, images, etc.)
+EXTENSIONS = {
+    ".zip": ("📦", "Archive"),
+    ".7z": ("📦", "Archive"),
+    ".rar": ("📦", "Archive"),
+    ".tar.gz": ("📦", "Archive"),
+    ".iso": ("💿", "Disc Image"),
+    ".bin": ("💿", "Disc Image"),
+    ".cue": ("💿", "Disc Image"),
+    ".exe": ("🎮", "Windows Game"),
+    ".apk": ("📱", "Android Game"),
+    ".jar": ("☕", "Java Game"),
+    ".sh": ("🐧", "Linux Game"),
+    ".appimage": ("🐧", "Linux Game"),
+    ".png": ("🖼️", "Image"),
+    ".jpg": ("🖼️", "Image"),
+    ".jpeg": ("🖼️", "Image"),
+    ".gif": ("🖼️", "Image"),
+    ".webp": ("🖼️", "Image"),
+    ".pdf": ("📄", "Manual"),
+    ".txt": ("📝", "Text"),
+    ".md": ("📝", "Text"),
+}
+
+def get_info(filename):
+    """Return (icon, category) for a file."""
+    lower = filename.lower()
+    for ext, (icon, category) in EXTENSIONS.items():
+        if lower.endswith(ext):
+            return icon, category
+    return "🎲", "Game"
+
+def human_size(size):
+    for unit in ["B", "KB", "MB", "GB"]:
+        if size < 1024:
+            return f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} TB"
+
+# Gather files
+entries = []
+for name in sorted(os.listdir(directory)):
+    if name == "index.html" or name.startswith("."):
+        continue
+    path = os.path.join(directory, name)
+    is_dir = os.path.isdir(path)
+    size = "" if is_dir else human_size(os.path.getsize(path))
+    mtime = datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d")
+    icon, category = ("📁", "Folder") if is_dir else get_info(name)
+    entries.append((name, icon, category, size, mtime, is_dir))
+
+# Build cards
+cards = ""
+for name, icon, category, size, mtime, is_dir in entries:
+    cards += f"""
+        <a class="card" href="{quote(name)}">
+            <div class="icon">{icon}</div>
+            <div class="name">{name}</div>
+            <div class="meta">
+                <span class="badge">{category}</span>
+                <span class="size">{size}</span>
+            </div>
+            <div class="date">{mtime}</div>
+        </a>"""
+
+total = len(entries)
+html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 My Game Collection</title>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+
+        body {{
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #eee;
+            padding: 2rem;
+        }}
+
+        header {{
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }}
+
+        h1 {{
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #e94560, #ff9f43, #feca57);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }}
+
+        .subtitle {{
+            color: #8899aa;
+            margin-top: 0.5rem;
+        }}
+
+        .grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.25rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }}
+
+        .card {{
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 1.25rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            backdrop-filter: blur(6px);
+        }}
+
+        .card:hover {{
+            transform: translateY(-5px);
+            border-color: #e94560;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+        }}
+
+        .icon {{ font-size: 2.5rem; margin-bottom: 0.75rem; }}
+
+        .name {{
+            font-weight: 600;
+            word-break: break-word;
+            margin-bottom: 0.5rem;
+        }}
+
+        .meta {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }}
+
+        .badge {{
+            background: linear-gradient(90deg, #e94560, #ff6b81);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }}
+
+        .size {{ color: #8899aa; }}
+        .date {{ color: #667788; font-size: 0.75rem; margin-top: 0.5rem; }}
+
+        footer {{
+            text-align: center;
+            margin-top: 3rem;
+            color: #667788;
+            font-size: 0.85rem;
+        }}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎮 My Game Collection</h1>
+        <p class="subtitle">{total} item{'s' if total != 1 else ''} found</p>
+	<p class="subtitle">All coded by local Qwen4 on home PC using Basalt and Strata</p>
+    </header>
+    <div class="grid">
+{cards}
+    </div>
+    <footer>Generated on {datetime.now().strftime("%B %d, %Y at %H:%M")}</footer>
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+print(f"✅ index.html created with {total} items")

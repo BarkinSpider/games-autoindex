@@ -46,7 +46,7 @@ def human_size(size):
 # Gather files
 entries = []
 for name in sorted(os.listdir(directory)):
-    if name == "index.html" or name.startswith("."):
+    if name in ("index.html", "autoindex.python", "thumbs") or name.startswith("."):
         continue
     path = os.path.join(directory, name)
     is_dir = os.path.isdir(path)
@@ -55,18 +55,26 @@ for name in sorted(os.listdir(directory)):
     icon, category = ("📁", "Folder") if is_dir else get_info(name)
     entries.append((name, icon, category, size, mtime, is_dir))
 
-# Build cards
+# Build cards (use thumbs/<stem>.png screenshot when available)
 cards = ""
 for name, icon, category, size, mtime, is_dir in entries:
+    stem = os.path.splitext(name)[0]
+    thumb = f"thumbs/{stem}.png"
+    if not is_dir and os.path.exists(thumb):
+        media = f'<img class="thumb" src="{quote(thumb)}" alt="{name} screenshot" loading="lazy">'
+    else:
+        media = f'<div class="icon">{icon}</div>'
     cards += f"""
         <a class="card" href="{quote(name)}">
-            <div class="icon">{icon}</div>
+            {media}
+            <div class="card-body">
             <div class="name">{name}</div>
             <div class="meta">
                 <span class="badge">{category}</span>
                 <span class="size">{size}</span>
             </div>
             <div class="date">{mtime}</div>
+            </div>
         </a>"""
 
 total = len(entries)
@@ -117,7 +125,7 @@ html = f"""<!DOCTYPE html>
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 14px;
-            padding: 1.25rem;
+            padding: 0.75rem;
             text-decoration: none;
             color: inherit;
             transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
@@ -129,6 +137,19 @@ html = f"""<!DOCTYPE html>
             border-color: #e94560;
             box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
         }}
+
+        .thumb {{
+            width: 100%;
+            aspect-ratio: 8 / 5;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px;
+            background: #12122a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 0.75rem;
+        }}
+
+        .card-body {{ padding: 0 0.5rem 0.5rem; }}
 
         .icon {{ font-size: 2.5rem; margin-bottom: 0.75rem; }}
 

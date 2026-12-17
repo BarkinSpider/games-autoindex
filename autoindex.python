@@ -188,6 +188,17 @@ html = f"""<!DOCTYPE html>
         .size {{ color: #8899aa; }}
         .date {{ color: #667788; font-size: 0.75rem; margin-top: 0.5rem; }}
 
+        .backlink {{ margin-bottom: 0.9rem; }}
+        .backlink a {{
+            color: #8fe8ff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            opacity: 0.85;
+        }}
+        .backlink a:hover {{ opacity: 1; text-decoration: underline; }}
+
         footer {{
             text-align: center;
             margin-top: 3rem;
@@ -198,6 +209,7 @@ html = f"""<!DOCTYPE html>
 </head>
 <body>
     <header>
+        <p class="backlink"><a href="/">← oracle.inetd.com</a></p>
         <h1>🎮 My Game Collection</h1>
         <p class="subtitle">{total} item{'s' if total != 1 else ''} found</p>
         <p class="banner">⌨️ 📱 All games are keyboard &amp; touch enabled — WASD + Arrows + Spacebar</p>

@@ -113,6 +113,17 @@ html = f"""<!DOCTYPE html>
             margin-top: 0.5rem;
         }}
 
+        .banner {{
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1.2rem;
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid rgba(233, 69, 96, 0.4);
+            border-radius: 999px;
+            color: #feca57;
+            font-weight: 600;
+        }}
+
         .grid {{
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -189,6 +200,7 @@ html = f"""<!DOCTYPE html>
     <header>
         <h1>🎮 My Game Collection</h1>
         <p class="subtitle">{total} item{'s' if total != 1 else ''} found</p>
+        <p class="banner">⌨️ 📱 All games are keyboard &amp; touch enabled — WASD + Arrows + Spacebar</p>
 	<p class="subtitle">All coded by local Qwen4 on home PC using Basalt and Strata</p>
     </header>
     <div class="grid">
